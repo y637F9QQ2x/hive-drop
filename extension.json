@@ -1,0 +1,40 @@
+{
+  "name": "hive-drop",
+  "version": "1.0.0",
+  "command_name": "hive-drop",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/hive-drop",
+  "help": "Stage, retrieve, or clean up files via process-private registry hive backed by disk, with writes attributed to System (PID 4).",
+  "long_help": "Process-private application hive staging primitive for local file transfer.\n\nChains NtLoadKeyEx (REG_APP_HIVE|REG_PROCESS_PRIVATE|REG_HIVE_NO_RM) with NtSetValueKey and NtFlushKey to write arbitrary data to disk through a registry hive invisible to other processes. File I/O at flush time is attributed to the System process (PID 4). No privileges required.\n\nModes:\n  0 = stage:    write payload to a hive-backed file\n  1 = retrieve: read payload from a hive-backed file\n  2 = cleanup:  delete the backing file\n\nArguments:\n  mode  (short)  - 0 (stage), 1 (retrieve), or 2 (cleanup)\n  path  (string) - DOS path for the backing file (e.g. C:\\Users\\Public\\cache.dat)\n  data  (file)   - payload data to stage (mode 0 only, omit for modes 1 and 2)\n\nOutput:\n  Mode 0: 'S <bytes>' on success\n  Mode 1: raw payload bytes, then 'R <bytes>'\n  Mode 2: 'C' on success\n\nx64 only.",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "hive_drop.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "mode",
+      "desc": "Operation mode: 0 = stage, 1 = retrieve, 2 = cleanup",
+      "type": "short",
+      "optional": false
+    },
+    {
+      "name": "path",
+      "desc": "DOS path for the backing file (e.g. C:\\Users\\Public\\cache.dat)",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "data",
+      "desc": "Payload data to stage (mode 0 only)",
+      "type": "file",
+      "optional": true
+    }
+  ]
+}
