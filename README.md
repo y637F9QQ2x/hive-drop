@@ -13,7 +13,7 @@ HiveDrop chains three undocumented or under-documented behaviors in the Windows
 Configuration Manager (CM) to stage data on disk without direct file writes
 attributable to the operator process.
 
-### Step 1 — Process-Private Invisible Hive Namespace
+### Step 1 - Process-Private Invisible Hive Namespace
 
 `NtLoadKeyEx` is called with the flag combination
 `REG_APP_HIVE (0x10) | REG_PROCESS_PRIVATE (0x20) | REG_HIVE_NO_RM (0x100)`.
@@ -24,8 +24,8 @@ attributable to the operator process.
   The hive mounts under `\Registry\A\{GUID}`, not under `HKLM` or `HKU`.
 - **REG_PROCESS_PRIVATE** attaches the hive to the calling process's
   private hive list (`_EPROCESS.CmHiveListHead`). The namespace is visible
-  *only* to the loading process. No other process — including EDR agents
-  running in-process or as services — can enumerate or open these keys
+  *only* to the loading process. No other process, including EDR agents
+  running in-process or as services, can enumerate or open these keys
   through `NtEnumerateKey`, `NtOpenKeyEx`, or `RegEnumKeyEx`.
 - **REG_HIVE_NO_RM** disables the Resource Manager (transaction support),
   eliminating TxF-related telemetry.
@@ -34,7 +34,7 @@ The combined flag value `0x130` has no documented MSDN entry and is derived
 from reverse engineering of `CmpCmdHiveOpen` and `CmLoadDifferencingKey` in
 ntoskrnl.
 
-### Step 2 — Big-Data Cell Format (Forensic Parser Evasion)
+### Step 2 - Big-Data Cell Format (Forensic Parser Evasion)
 
 Payload data is written as a `REG_BINARY` value via `NtSetValueKey`. When the
 value data size is >= 16,345 bytes (0x3FD9), the kernel's
@@ -44,8 +44,8 @@ data. This threshold is checked against `HHIVE.StorageTypeCount` (offset
 
 Big-data cells split the value across multiple 16 KB data segments referenced
 by an indirection table (the "db" cell). This is a hive format v1.5 feature
-that most forensic hive parsers — including yarp, python-registry, and
-several commercial forensic suites — do not fully implement. Parsers that
+that most forensic hive parsers, including yarp, python-registry, and
+several commercial forensic suites, do not fully implement. Parsers that
 encounter big-data cells either skip the value, truncate it, or raise
 errors, reducing post-incident forensic recovery of the staged payload.
 
@@ -53,7 +53,7 @@ The hive is constructed in memory as a minimal v1.5 hive (8192 bytes: 4096-byte
 base block + one 4096-byte hbin containing a root key cell, security cell, and
 free space) with `MajorVersion=1, MinorVersion=5` to enable big-data support.
 
-### Step 3 — System-Attributed File Flush
+### Step 3 - System-Attributed File Flush
 
 After writing the value, `NtFlushKey` persists the dirty hive pages to the
 backing file on disk. The kernel flush path executes:
