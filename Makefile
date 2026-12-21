@@ -2,7 +2,7 @@
 
 NAME    := hive_drop
 SRC     := hive-drop.c
-COMMON  := common
+COMMON  := ../common
 
 CC      := C:/msys64/mingw64/bin/x86_64-w64-mingw32-gcc
 STRIP   := C:/msys64/mingw64/bin/objcopy --strip-unneeded

@@ -238,6 +238,7 @@ Tested on:
 - Windows 11 23H2 (Build 22631)
 - Windows 11 24H2 (Build 26100)
 - Windows 10 22H2 (Build 19045)
+- Windows 11 Insider Preview (Build 29728)
 
 Requires x64. The hive v1.5 big-data cell format is supported on all
 Windows versions from Windows 8.1 / Server 2012 R2 onward. Application
@@ -271,7 +272,6 @@ Clean:
 ```
 make clean
 ```
-
 
 ## Disclaimer
 
