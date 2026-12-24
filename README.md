@@ -267,7 +267,6 @@ existed since Windows Vista.
 Requires MinGW-w64 (x86\_64-w64-mingw32-gcc).
 
 ```
-cd src/hive-drop
 make
 ```
 

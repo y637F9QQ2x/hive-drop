@@ -2,12 +2,12 @@
 
 NAME    := hive_drop
 SRC     := hive-drop.c
-COMMON  := ../common
+COMMON  := common
 
-CC      := C:/msys64/mingw64/bin/x86_64-w64-mingw32-gcc
-STRIP   := C:/msys64/mingw64/bin/objcopy --strip-unneeded
-OBJDUMP := C:/msys64/mingw64/bin/objdump
-STRINGS := C:/msys64/mingw64/bin/strings
+CC      := x86_64-w64-mingw32-gcc
+STRIP   := objcopy --strip-unneeded
+OBJDUMP := objdump
+STRINGS := strings
 
 CFLAGS  := -I$(COMMON) -Os -fno-jump-tables -fno-asynchronous-unwind-tables \
            -c -DBOF -DWIN64
