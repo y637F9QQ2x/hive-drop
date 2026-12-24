@@ -6,7 +6,8 @@ processes cannot open by name (including EDR user-mode components). The flush
 write runs with the calling thread attached to the Registry process rather than
 through a file API call by the operator process.
 
-No administrative privileges required. No SeRestorePrivilege. No SeBackupPrivilege.
+Runs as a standard user with no special privileges (no SeRestorePrivilege,
+no SeBackupPrivilege).
 
 ## How It Works
 
@@ -14,7 +15,7 @@ HiveDrop chains three behaviors in the Windows Configuration Manager (CM) to
 stage data on disk without a direct file write by the operator process at flush
 time.
 
-### Step 1 - Process-Private Invisible Hive Namespace
+### Step 1 - Process-Private Hive Namespace
 
 `NtLoadKeyEx` is called with the flag combination
 `REG_APP_HIVE (0x10) | REG_PROCESS_PRIVATE (0x20) | REG_HIVE_NO_RM (0x100)`.
@@ -84,8 +85,8 @@ still belongs to the calling process, so the process an EDR reports for the
 resulting `IRP_MJ_WRITE` operations depends on how the product resolves the
 requestor of the I/O.
 
-Critically, the existing file handle (opened during `NtLoadKeyEx`) is
-reused. **No new `IRP_MJ_CREATE` fires** for the output file at flush
+The existing file handle (opened during `NtLoadKeyEx`) is reused. No new
+`IRP_MJ_CREATE` fires for the output file at flush
 time. A minifilter sees kernel-mode writes to the already-open hive and log
 files, the same path a normal registry flush takes.
 
@@ -156,7 +157,7 @@ cli4bofs exec hive_drop.x64.o short:0 z:C:\Users\Public\cache.dat b:<payload_hex
 
 ### ETW-TI Kernel Events Generated
 
-**None.** The entire chain (NtLoadKeyEx, NtSetValueKey, NtFlushKey, NtUnloadKey2)
+None. The entire chain (NtLoadKeyEx, NtSetValueKey, NtFlushKey, NtUnloadKey2)
 generates zero ETW-TI events. These registry operations do not have
 corresponding `EtwTiLog*` instrumentation points in ntoskrnl. The initial
 file creation via NtCreateFile/NtWriteFile also does not trigger ETW-TI
@@ -205,9 +206,9 @@ use minimum required access per mode.
 
 ### User-Mode Hook Evasion
 
-All NT API calls are made via **indirect syscalls** with SSN resolution using
+All NT API calls are made via indirect syscalls with SSN resolution using
 the Hell's Hall method (Tartarus Gate fallback). The `syscall; ret` gadget
-is located within ntdll's `.text` section. **Return address spoofing** via
+is located within ntdll's `.text` section. Return address spoofing via
 a trampoline in `spoof.h` ensures the call stack contains only legitimate
 ntdll frames.
 
